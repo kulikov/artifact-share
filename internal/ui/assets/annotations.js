@@ -182,8 +182,11 @@
 
     tipTimer = setTimeout(() => {
       tip.textContent = a.body;
+      const guest = !guestMode && guestOf(a);
+      const meta = [guest ? 'Guest · ' + guest.email : byline(a)[0]];
       const replies = repliesOf(a).length;
-      if (replies) tip.append(el('span', 'annotation-tip-meta', replies === 1 ? '1 reply' : replies + ' replies'));
+      if (replies) meta.push(replies === 1 ? '1 reply' : replies + ' replies');
+      tip.append(el('span', 'annotation-tip-meta', meta.join(' · ')));
       tip.hidden = false;
       const top = barBottom() + 4;
       const below = frame.top + h.y + 20;

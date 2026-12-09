@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -295,8 +296,8 @@ func validate(c *Config) error {
 	}
 
 	if c.Auth.DevLogin {
-		if https {
-			return fmt.Errorf("DEV_LOGIN is local-only and refuses an https BASE_URL")
+		if base.Scheme != "http" || !slices.Contains([]string{"localhost", "127.0.0.1", "::1"}, base.Hostname()) {
+			return fmt.Errorf("DEV_LOGIN is local-only: BASE_URL must be http://localhost, 127.0.0.1 or [::1]")
 		}
 		return nil
 	}

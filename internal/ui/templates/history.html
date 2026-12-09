@@ -27,7 +27,7 @@
 <td class="col-date">{{stamp .CreatedAt}}</td>
 <td class="col-actions"><div class="actions">
 <a class="button" href="{{$path}}?version={{.Version}}">Open</a>
-{{if ne .Version $current}}<form method="post" action="{{$path}}/revert">
+{{if ne .Version $current}}<form method="post" action="{{$path}}/revert" data-confirm="Publish v{{.Version}} again as the current version?">
 <input type="hidden" name="toVersion" value="{{.Version}}">
 <input type="hidden" name="baseVersion" value="{{$current}}">
 <button type="submit">Revert</button>

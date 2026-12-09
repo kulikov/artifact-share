@@ -16,7 +16,10 @@ import (
 	"github.com/kulikov/artifact-share/internal/service"
 )
 
-const maxBodyBytes = 48 << 20
+const (
+	maxBodyBytes    = 48 << 20
+	maxOpsBodyBytes = 1 << 20
+)
 
 type SessionSource interface {
 	SessionEmail(r *http.Request) (string, bool)
@@ -36,7 +39,7 @@ func (d *Deps) Router() http.Handler {
 	r := chi.NewRouter()
 
 	r.Group(func(g chi.Router) {
-		g.Use(edge.Limit(d.IPLimiter, ipKey))
+		g.Use(edge.Limit(d.IPLimiter, edge.IPKey))
 		g.Use(d.authenticateBrowser)
 		g.Use(edge.Limit(d.PrincipalLimiter, principalKey))
 		g.Use(csrf(d.BaseURL))
@@ -50,12 +53,12 @@ func (d *Deps) Router() http.Handler {
 func (d *Deps) handleOp(w http.ResponseWriter, r *http.Request) {
 	name := chi.URLParam(r, "name")
 
-	body, err := io.ReadAll(io.LimitReader(r.Body, maxBodyBytes+1))
+	body, err := io.ReadAll(io.LimitReader(r.Body, maxOpsBodyBytes+1))
 	if err != nil {
 		writeError(w, errs.WrapInternalServerErrorf(err, "failed to read request body"))
 		return
 	}
-	if len(body) > maxBodyBytes {
+	if len(body) > maxOpsBodyBytes {
 		writeError(w, errs.FromCode(http.StatusRequestEntityTooLarge, "request body too large", "content-too-large"))
 		return
 	}

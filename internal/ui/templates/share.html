@@ -36,7 +36,7 @@
 <td class="nowrap">{{with .RequestedAt}}{{stamp .}}{{end}}{{with .RequestedIP}} <span class="muted">· {{.}}</span>{{end}}{{with .RequestedUserAgent}}<div class="muted small ua" title="{{.}}">{{.}}</div>{{end}}</td>
 <td>{{with .SourceLink}}Link by {{with .CreatedBy}}{{.Name}}{{end}}<div class="muted small">created {{stamp .CreatedAt}}{{with .RedeemedAt}} · first opened {{stamp .}}{{end}}</div>{{else}}<span class="muted">artifact URL</span>{{end}}</td>
 <td class="col-actions"><div class="actions">
-{{if eq .State "pending"}}<form method="post" action="{{$path}}/share/guests/{{.ID}}/approve"><button type="submit" class="primary">Allow</button></form>{{end}}
+{{if eq .State "pending"}}<form method="post" action="{{$path}}/share/guests/{{.ID}}/approve" data-confirm="Allow {{.Email}} to open this artifact?"><button type="submit" class="primary">Allow</button></form>{{end}}
 <form method="post" action="{{$path}}/share/guests/{{.ID}}/deny"><button type="submit" class="danger">Deny</button></form>
 </div></td>
 </tr>{{end}}

@@ -46,7 +46,7 @@ func (l *Limiter) Allow(key string) bool {
 			l.lastEvict = now
 		}
 		if len(l.buckets) >= maxBuckets {
-			return false
+			return true
 		}
 		b = &bucket{tokens: l.burst}
 		l.buckets[key] = b

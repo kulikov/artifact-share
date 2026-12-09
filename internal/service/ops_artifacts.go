@@ -20,6 +20,7 @@ import (
 
 const (
 	maxContentBytes = 20_000_000
+	maxEdits        = 100
 	maxTitleChars   = 200
 	maxNoteChars    = 500
 
@@ -77,7 +78,7 @@ type publishInput struct {
 	BaseVersion *int    `json:"baseVersion,omitempty" jsonschema:"the version your change is based on; required for updates"`
 	Title       *string `json:"title,omitempty" jsonschema:"title; required on create, optional on update"`
 	Content     *string `json:"content,omitempty" jsonschema:"the full self-contained HTML document"`
-	Edits       []edit  `json:"edits,omitempty" jsonschema:"exact replacements applied in order, instead of content"`
+	Edits       []edit  `json:"edits,omitempty" jsonschema:"exact replacements applied in order, instead of content; at most 100"`
 	Note        *string `json:"note,omitempty" jsonschema:"short description of the change, at most 500 characters"`
 }
 
@@ -571,8 +572,8 @@ func parseArtifactRef(raw string) (id string, version *int) {
 }
 
 func applyEdits(content string, edits []edit) (string, error) {
-	if len(edits) == 0 {
-		return "", invalidInput("edits must not be empty")
+	if len(edits) == 0 || len(edits) > maxEdits {
+		return "", invalidInput("edits must hold 1 to %d replacements", maxEdits)
 	}
 
 	for i, e := range edits {
@@ -589,6 +590,9 @@ func applyEdits(content string, edits []edit) (string, error) {
 		}
 
 		content = content[:at] + e.NewText + content[at+len(e.OldText):]
+		if len(content) > maxContentBytes {
+			return "", contentTooLarge()
+		}
 	}
 
 	return content, nil

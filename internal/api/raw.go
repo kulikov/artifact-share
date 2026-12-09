@@ -72,12 +72,17 @@ const toneProbe = `<script>(() => {
 
 func (d *Deps) RawHandler() http.Handler {
 	r := chi.NewRouter()
-	r.Use(edge.Limit(d.IPLimiter, ipKey))
+	r.Use(edge.Limit(d.IPLimiter, edge.IPKey))
 	r.Get("/{id}/{version}", d.handleRaw)
 	return r
 }
 
 func (d *Deps) handleRaw(w http.ResponseWriter, r *http.Request) {
+	if dest := r.Header.Get("Sec-Fetch-Dest"); dest != "" && dest != "iframe" {
+		rawNotFound(w)
+		return
+	}
+
 	version, err := strconv.Atoi(chi.URLParam(r, "version"))
 	if err != nil || version < 1 {
 		rawNotFound(w)

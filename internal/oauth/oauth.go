@@ -54,7 +54,7 @@ func (h *Handler) Routes() chi.Router {
 }
 
 func registerIPKey(r *http.Request) string {
-	return "oauth-register:" + r.RemoteAddr
+	return "oauth-register:" + edge.RateKey(r.RemoteAddr)
 }
 
 type protectedResourceMetadata struct {

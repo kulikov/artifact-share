@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"time"
 
 	"github.com/kulikov/artifact-share/internal/errs"
 	"github.com/kulikov/artifact-share/internal/sqldb"
@@ -35,15 +34,4 @@ func (s *OAuthRefreshTokenStore) GetByHash(ctx context.Context, tokenHash string
 	}
 
 	return res, nil
-}
-
-func (s *OAuthRefreshTokenStore) Revoke(ctx context.Context, id string, revokedAt time.Time) error {
-	err := s.db.Exec(ctx, "OAuthRefreshTokenStore.Revoke", `
-		UPDATE oauth_refresh_tokens SET revoked_at = :revoked_at WHERE id = :id AND revoked_at IS NULL;`,
-		map[string]any{"id": id, "revoked_at": revokedAt})
-	if err != nil {
-		return errs.WrapInternalServerErrorf(err, "failed to revoke oauth refresh token")
-	}
-
-	return nil
 }

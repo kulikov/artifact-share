@@ -33,7 +33,8 @@ One Go binary and Postgres. No Node, no CDN, no telemetry.
 - Artifact HTML is served from `/raw` into a sandboxed iframe with an opaque origin (`sandbox` without
   `allow-same-origin`) and a CSP with `connect-src 'none'`, no third-party scripts or styles, and only `data:` /
   `blob:` images and media. An artifact's scripts run, but they cannot read the service's session, call its API,
-  fetch anything or load remote resources. Navigating away and opening popups stay possible.
+  fetch anything or load remote resources. Navigating away and opening popups stay possible. `/raw` answers
+  only frame loads, so an artifact never renders as a bare page at the service's URL.
 - Host the service on its own registrable domain. A script that escaped the sandbox onto this origin would be
   same-site with everything under the same parent domain.
 - Session and guest cookies are `__Host-`, `Secure`, `HttpOnly`, signed and typed. Every state-changing browser
@@ -41,7 +42,8 @@ One Go binary and Postgres. No Node, no CDN, no telemetry.
 - Members are Google accounts of `MEMBER_DOMAIN`, the Workspace's primary domain (the ID token's `hd` claim);
   addresses on secondary domains of the same Workspace are not members. Offboarding is one SQL statement:
   `UPDATE users SET disabled_at = now() WHERE email = '…'` ends the session and every MCP token at once.
-- Per-IP and per-principal rate limits on the API, MCP, OAuth registration and guest flows.
+- Per-IP (IPv6 per /64) and per-principal rate limits on the API, MCP, OAuth and guest flows; request bodies are
+  capped before authentication (1 MB on the browser API, 64 KB on OAuth), only MCP takes up to 48 MB.
 
 ## Quick start
 

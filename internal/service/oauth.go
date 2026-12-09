@@ -298,11 +298,16 @@ func (s *Service) revokeCodeTokens(ctx context.Context, code *model.OAuthCode) {
 			s.log.Error("failed to revoke replayed code access token", "code_id", code.ID, "error", err.Error())
 		}
 	}
-	if code.RefreshTokenID != nil {
-		if err := s.oauthRefreshTokens.Revoke(ctx, *code.RefreshTokenID, now); err != nil {
-			s.log.Error("failed to revoke replayed code refresh token", "code_id", code.ID, "error", err.Error())
-		}
+	if code.RefreshTokenID == nil {
+		return
 	}
+
+	var familyID string
+	if err := s.conn.GetContext(ctx, &familyID, `SELECT family_id FROM oauth_refresh_tokens WHERE id = $1;`, *code.RefreshTokenID); err != nil {
+		s.log.Error("failed to find replayed code token family", "code_id", code.ID, "error", err.Error())
+		return
+	}
+	s.revokeOAuthFamily(ctx, familyID)
 }
 
 func insertAgentToken(ctx context.Context, tx *sqlx.Tx, userID, name string, expiresAt time.Time) (id, plaintext string, err error) {

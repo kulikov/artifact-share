@@ -22,7 +22,7 @@ only (`internal/config`).
   cookie only (member session or guest browser; an `ash_` bearer there is anonymous) and every POST needs `Origin`
   == `BASE_URL`, a missing one included; `/mcp` (bearer `ash_…` only, 48 MB body; a per-IP limit before the token lookup,
   `RATE_MCP_PER_IP_*` 50/s burst 200 — generous because hosted Claude shares egress IPs — then the per-token
-  limit), `/raw/{id}/{version}` (artifact HTML with a `sandbox` CSP, `no-store`). `/raw` appends
+  limit), `/raw/{id}/{version}` (artifact HTML with a `sandbox` CSP, `no-store`; only into a frame: a `Sec-Fetch-Dest` other than `iframe` is a 404, so a hostile artifact never renders as a bare page at the service's URL, while a browser that sends no such header still loads). `/raw` appends
   `toneProbe`, an inline script that posts the tone of the page's top edge (`{artifactShareTone: dark|light}`) to
   the viewer, which paints the top bar to match (the iframe starts below the bar, `--artifact-bar-h`, so the bar never
   covers content), and for a member or an email guest (`GuestAnnotator`) also the embedded `annotator.js` (see Annotations), so the served bytes are the
@@ -180,8 +180,9 @@ discussed artifact is never idle-deleted. `Create` locks the artifact row before
   page reloads. 50 annotations + replies per guest email per artifact per 24 h, deleted ones included, counted
   under the artifact lock (`guest-annotation-limit`). MCP agents read guest threads, but `reply_annotation` and
   `resolve_annotation` into one are `guest-thread`: guest text is outside input, only humans answer and close it.
-  Over MCP a guest's body and each guest reply's body arrive wrapped in `<guest-text-<random>>…</…>` (a fresh
-  random suffix per item, so the guest cannot close the tag); stored bodies and the browser API stay raw.
+  Over MCP a guest's body, quote, prefix and suffix and each guest reply's body arrive wrapped in
+  `<guest-text-<random>>…</…>` (a fresh random suffix per item, so the guest cannot close the tag): a guest's anchor is
+  stored as the browser sent it, so it is guest text too. Stored values and the browser API stay raw.
 
 ## One-time links
 

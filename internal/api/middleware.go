@@ -98,15 +98,9 @@ func principalKey(r *http.Request) string {
 		return "token:" + *p.TokenID
 	case p.User != nil:
 		return "user:" + p.User.ID
-	case p.BrowserHash != "":
-		return "browser:" + p.BrowserHash
 	default:
 		return ""
 	}
-}
-
-func ipKey(r *http.Request) string {
-	return "ip:" + r.RemoteAddr
 }
 
 func csrf(baseURL string) func(http.Handler) http.Handler {

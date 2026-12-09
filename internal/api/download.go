@@ -12,7 +12,7 @@ import (
 
 func (d *Deps) DownloadHandler() http.Handler {
 	r := chi.NewRouter()
-	r.Use(edge.Limit(d.IPLimiter, ipKey))
+	r.Use(edge.Limit(d.IPLimiter, edge.IPKey))
 	r.Get("/{id}/{version}", d.handleDownload)
 	return r
 }

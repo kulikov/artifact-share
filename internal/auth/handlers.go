@@ -36,7 +36,17 @@ func isSafeReturnPath(p string) bool {
 	if p == "/connect" || p == "/oauth/authorize" || strings.HasPrefix(p, "/oauth/authorize?") {
 		return true
 	}
-	return artifactReturnRe.MatchString(p)
+	if !artifactReturnRe.MatchString(p) || strings.ContainsFunc(p, func(c rune) bool { return c == '\\' || c < 0x20 || c == 0x7f }) {
+		return false
+	}
+
+	route, _, _ := strings.Cut(p, "?")
+	for segment := range strings.SplitSeq(route, "/") {
+		if segment == "." || segment == ".." {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *Service) handleGoogleLogin(w http.ResponseWriter, r *http.Request) {

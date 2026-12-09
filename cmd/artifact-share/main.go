@@ -172,7 +172,7 @@ func buildRouter(cfg *config.Config, svc *service.Service, log *slog.Logger) (ht
 	r.Mount("/auth", authSvc.Routes())
 	r.Get("/.well-known/oauth-protected-resource", oauthHandler.ProtectedResourceMetadata)
 	r.Get("/.well-known/oauth-authorization-server", oauthHandler.AuthServerMetadata)
-	r.Mount("/oauth", oauthHandler.Routes())
+	r.With(edge.Limit(deps.IPLimiter, edge.IPKey), edge.MaxBody(64<<10)).Mount("/oauth", oauthHandler.Routes())
 	r.Mount("/api/v1", deps.Router())
 	r.Mount("/mcp", deps.MCPHandler(Version()))
 	r.Mount("/raw", deps.RawHandler())

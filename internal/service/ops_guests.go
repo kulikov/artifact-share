@@ -373,7 +373,7 @@ func (s *Service) requestGuestCode(ctx context.Context, oc *OpContext, in reques
 	}
 
 	if artifactID == "" {
-		if err := s.shareGuests.CheckLimits(ctx, email, oc.Meta.IP, guestCodeLimits); err != nil {
+		if err := s.shareGuests.CheckLimits(ctx, email, rateIP(oc.Meta.IP), guestCodeLimits); err != nil {
 			return nil, guestLimitError(err)
 		}
 		return &RequestGuestCodeResult{CodeID: newID()}, nil
@@ -392,7 +392,7 @@ func (s *Service) requestGuestCode(ctx context.Context, oc *OpContext, in reques
 		BrowserHash:  oc.Principal.BrowserHash,
 		SourceLinkID: sourceLinkID,
 		ExpiresAt:    time.Now().Add(guestCodeTTL),
-		IP:           oc.Meta.IP,
+		IP:           rateIP(oc.Meta.IP),
 	}
 	row.CodeHash = s.guestCodeHash(row.ID, code)
 
@@ -495,7 +495,7 @@ func (s *Service) redeemGuestInvite(ctx context.Context, oc *OpContext, in redee
 		return nil, err
 	}
 
-	if oc.Meta.IP != nil && !s.inviteRate.Allow(*oc.Meta.IP) {
+	if ip := rateIP(oc.Meta.IP); ip != nil && !s.inviteRate.Allow(*ip) {
 		return nil, errs.NewTooManyRequestErrorWithCodef(codeTooManyRequests, "too many invite codes tried, wait a while and try again")
 	}
 
@@ -679,6 +679,14 @@ func guestLimitError(err error) error {
 		return errs.NewTooManyRequestErrorWithCodef(codeTooManyRequests, "too many codes requested, wait a minute and try again")
 	}
 	return err
+}
+
+func rateIP(ip *string) *string {
+	if ip == nil {
+		return nil
+	}
+	key := edge.RateKey(*ip)
+	return &key
 }
 
 func guestState(g *model.ShareGuest, now time.Time) string {
