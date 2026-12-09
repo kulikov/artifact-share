@@ -1,0 +1,23 @@
+{{define "content"}}{{with .Data}}
+<header class="artifact-bar">
+<span class="artifact-title">{{.Title}}</span>
+{{if .Shown}}<span class="muted">v{{.Shown.Version}} · {{.Shown.CreatedBy.Name}} · {{stamp .Shown.CreatedAt}}</span>{{end}}
+{{if .Outdated}}<a class="notice" href="{{.Path}}">viewing v{{.Shown.Version}} — open current v{{.CurrentVersion}}</a>{{end}}
+{{if .Shown}}<nav class="artifact-links">
+<button type="button" class="link annotations-toggle" aria-expanded="false" hidden>Annotations</button>
+<a href="{{.Path}}/history">History</a>
+<a href="{{.Path}}/share">Share</a>
+</nav>{{else if .Guest}}<nav class="artifact-links">
+<button type="button" class="link annotations-toggle" aria-expanded="false" hidden>Annotations</button>
+</nav>{{else if .ConfirmEmail}}<nav class="artifact-links">
+<a class="confirm-email" href="{{.Path}}?confirm=email">Want to comment? Confirm your email</a>
+</nav>{{else if .EmailPending}}<nav class="artifact-links">
+<span class="muted">Your email is waiting for a colleague's approval</span>
+</nav>{{end}}
+</header>
+<script src="{{asset "s.js"}}" integrity="{{integrity "s.js"}}" crossorigin="anonymous"></script>
+{{if .Shown}}<div id="annotations" data-artifact="{{.ID}}" data-version="{{.Shown.Version}}" data-current="{{.CurrentVersion}}" data-me="{{$.Member.Email}}" hidden></div>
+<script src="{{asset "annotations.js"}}" integrity="{{integrity "annotations.js"}}" crossorigin="anonymous"></script>{{else if .Guest}}<div id="annotations" data-artifact="{{.ID}}" data-version="{{.CurrentVersion}}" data-current="{{.CurrentVersion}}" data-me="{{.Guest.Email}}" data-guest="{{.Guest.ID}}" hidden></div>
+<script src="{{asset "annotations.js"}}" integrity="{{integrity "annotations.js"}}" crossorigin="anonymous"></script>{{end}}
+<iframe class="viewer" src="{{.RawURL}}" title="{{.Title}}" sandbox="allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox allow-forms allow-modals"></iframe>
+{{end}}{{end}}

@@ -1,0 +1,5 @@
+You now have access to «{{.Title}}» on Artifact Share.
+
+Open document: {{.URL}}
+
+In another browser we'll send you a code to confirm your email first.

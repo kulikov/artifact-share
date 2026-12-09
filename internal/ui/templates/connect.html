@@ -1,0 +1,28 @@
+{{define "content"}}{{with .Data}}
+<div class="page-head">
+<div>
+<div class="eyebrow">Getting started</div>
+<h1>Connect Claude</h1>
+</div>
+</div>
+
+<p class="lede">Artifact Share is a connector: Claude publishes and edits artifacts here, and every change becomes a new version that all colleagues can see.</p>
+
+<div class="steps">
+<section class="card">
+<div class="eyebrow">Claude Team or Enterprise</div>
+<p>An organization Owner adds the connector once: <em>Organization settings → Connectors → Add → Custom → Web</em>, name <strong>Artifact Share</strong>, URL <code>{{.MCPURL}}</code>.</p>
+<p>Then each member opens <em>Customize → Connectors → Artifact Share → Connect</em> and signs in with their Google account.</p>
+</section>
+<section class="card">
+<div class="eyebrow">Personal plan</div>
+<p>Add the connector yourself: <em>Customize → Connectors → + Add → Add custom connector</em>, with the same URL:</p>
+<pre class="cmd">{{.MCPURL}}</pre>
+</section>
+<section class="card">
+<div class="eyebrow">Claude Code</div>
+<pre class="cmd">claude mcp add --transport http artifact-share {{.MCPURL}}</pre>
+<p>Then run <code>/mcp</code> and authenticate in the browser.</p>
+</section>
+</div>
+{{end}}{{end}}

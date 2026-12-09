@@ -1,0 +1,55 @@
+{{define "content"}}{{with .Data}}
+<div class="page-head">
+<div>
+<div class="eyebrow">Version history</div>
+<h1>{{.Title}}</h1>
+</div>
+<div class="actions">
+<a class="button" href="{{.Path}}/share">Share</a>
+<a class="button primary" href="{{.Path}}">Open current</a>
+</div>
+</div>
+
+{{if .Notice}}<p class="flash">{{.Notice}}</p>{{end}}
+
+<div class="card table-card">
+<table class="data">
+<thead><tr><th>Version</th><th>Change</th><th class="col-author">Author</th><th class="col-date">Published</th><th></th></tr></thead>
+<tbody>
+{{$path := .Path}}{{$title := .Title}}{{$current := .CurrentVersion}}{{$canDelete := .CanDelete}}
+{{range .Versions}}<tr{{if eq .Version $current}} class="current"{{end}}>
+<td class="col-version"><span class="ver">v{{.Version}}</span>{{if eq .Version $current}} <span class="badge current">current</span>{{end}}</td>
+<td>
+{{with .RevertedFrom}}<span class="tag">↺ from v{{.}}</span>{{end}}{{with .Note}}{{.}}{{else}}<span class="muted">—</span>{{end}}
+{{if ne .Title $title}}<div class="muted small">titled “{{.Title}}”</div>{{end}}
+</td>
+<td class="col-author">{{.CreatedBy.Name}}</td>
+<td class="col-date">{{stamp .CreatedAt}}</td>
+<td class="col-actions"><div class="actions">
+<a class="button" href="{{$path}}?version={{.Version}}">Open</a>
+{{if ne .Version $current}}<form method="post" action="{{$path}}/revert">
+<input type="hidden" name="toVersion" value="{{.Version}}">
+<input type="hidden" name="baseVersion" value="{{$current}}">
+<button type="submit">Revert</button>
+</form>
+{{if $canDelete}}<form method="post" action="{{$path}}/versions/{{.Version}}/delete" data-confirm="Delete v{{.Version}}? It disappears from the history at once.">
+<button type="submit" class="icon danger" title="Delete v{{.Version}}" aria-label="Delete v{{.Version}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+</form>{{end}}{{end}}
+</div></td>
+</tr>{{end}}
+</tbody>
+</table>
+</div>
+
+{{if .CanDelete}}<section class="danger-zone">
+<div>
+<h2>Danger zone</h2>
+<p class="muted">Deleting the artifact hides it and all its versions at once and cuts off every guest link.</p>
+</div>
+<form method="post" action="{{.Path}}/delete" data-confirm="Delete “{{.Title}}” with all its versions and guest links?">
+<button type="submit" class="danger">Delete this artifact</button>
+</form>
+</section>{{end}}
+{{end}}
+<script src="{{asset "s.js"}}" integrity="{{integrity "s.js"}}" crossorigin="anonymous" defer></script>
+{{end}}

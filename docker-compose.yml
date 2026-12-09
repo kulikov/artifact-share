@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: artifact_share
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d artifact_share"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      BASE_URL: http://localhost:8080
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/artifact_share?sslmode=disable
+      MEMBER_DOMAIN: example.com
+      SESSION_KEY: local-dev-session-key-not-a-secret
+      DEV_LOGIN: "true"
+      MAIL_TRANSPORT: log
+      LOG_FORMAT: text
+
+volumes:
+  pgdata:

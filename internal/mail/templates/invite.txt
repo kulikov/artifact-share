@@ -1,0 +1,9 @@
+{{.InviterName}} shared «{{.Title}}» with you.
+
+Your invite code: {{.Code}}
+
+Open document: {{.URL}}
+
+Open the document on the device you want to read it on and enter this code. It works once and expires in 7 days; after that, enter your email on the page to get a fresh code.
+
+The code is personal: anyone who has it opens the document as you, so don't forward this email.

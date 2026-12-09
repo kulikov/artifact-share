@@ -1,0 +1,107 @@
+{{define "content"}}{{with .Data}}
+{{$path := .Path}}
+<div class="page-head">
+<div>
+<div class="eyebrow">Guest access</div>
+<h1>{{.Title}}</h1>
+</div>
+<div class="actions">
+<a class="button" href="{{.Path}}/history">History</a>
+<a class="button" href="{{.Path}}">Open artifact</a>
+</div>
+</div>
+
+<p class="lede">Guests outside the team see the current version only. By email: they confirm their address with a code, and a colleague allows each new address; each browser keeps access 30 days, then a new code. A one-time link opens it for the first browser that clicks it within 7 days, for 30 days.</p>
+
+{{if .Notice}}<p class="flash">{{.Notice}}</p>{{end}}
+
+{{if .CreatedURL}}<div class="card created">
+<p>New link — copy it now, it is shown only once.</p>
+<div class="copy-row">
+<input id="created-url" type="text" readonly value="{{.CreatedURL}}">
+<button type="button" class="primary" data-copy="created-url">Copy</button>
+</div>
+</div>{{end}}
+
+{{if .Requests}}<div class="section-head">
+<h2>Pending requests</h2>
+</div>
+
+<div class="card table-card">
+<table class="data">
+<thead><tr><th>Email</th><th>Requested</th><th>Came from</th><th></th></tr></thead>
+<tbody>
+{{range .Requests}}<tr>
+<td>{{.Email}}<div><span class="badge {{.State}}">{{.State}}</span></div></td>
+<td class="nowrap">{{with .RequestedAt}}{{stamp .}}{{end}}{{with .RequestedIP}} <span class="muted">· {{.}}</span>{{end}}{{with .RequestedUserAgent}}<div class="muted small ua" title="{{.}}">{{.}}</div>{{end}}</td>
+<td>{{with .SourceLink}}Link by {{with .CreatedBy}}{{.Name}}{{end}}<div class="muted small">created {{stamp .CreatedAt}}{{with .RedeemedAt}} · first opened {{stamp .}}{{end}}</div>{{else}}<span class="muted">artifact URL</span>{{end}}</td>
+<td class="col-actions"><div class="actions">
+{{if eq .State "pending"}}<form method="post" action="{{$path}}/share/guests/{{.ID}}/approve"><button type="submit" class="primary">Allow</button></form>{{end}}
+<form method="post" action="{{$path}}/share/guests/{{.ID}}/deny"><button type="submit" class="danger">Deny</button></form>
+</div></td>
+</tr>{{end}}
+</tbody>
+</table>
+</div>{{end}}
+
+<div class="section-head">
+<h2>Guests</h2>
+</div>
+
+<div class="card table-card">
+{{if .Guests}}<table class="data">
+<thead><tr><th>Email</th><th>Allowed</th><th>Browsers</th><th></th></tr></thead>
+<tbody>
+{{range .Guests}}<tr>
+<td>{{.Email}}{{if .MailNotSent}}<div class="actions"><span class="badge notice">mail not sent</span><form method="post" action="{{$path}}/share/guests/{{.ID}}/resend"><button type="submit" class="link">Resend</button></form></div>{{end}}</td>
+<td class="nowrap">{{if .InvitedBy}}Invited by {{.InvitedBy.Name}}{{else}}{{with .ApprovedBy}}Allowed by {{.Name}}{{end}}{{end}}<div class="muted small">{{stamp .ApprovedAt}}</div></td>
+<td>{{range .Browsers}}<div>{{stamp .VerifiedAt}}{{with .IP}} <span class="muted">· {{.}}</span>{{end}}{{with .UserAgent}}<div class="muted small ua" title="{{.}}">{{.}}</div>{{end}}</div>{{else}}<span class="muted">not opened yet</span>{{end}}</td>
+<td class="col-actions"><form method="post" action="{{$path}}/share/guests/{{.ID}}/revoke" data-confirm="Revoke this guest? Every browser of this email loses access at once.">
+<button type="submit" class="danger">Revoke</button>
+</form></td>
+</tr>{{end}}
+</tbody>
+</table>{{else}}<div class="empty">No guests by email yet.</div>{{end}}
+</div>
+
+<div class="section-head">
+<h2>Links</h2>
+<form method="post" action="{{.Path}}/share/links">
+<button type="submit" class="primary">Create link</button>
+</form>
+</div>
+
+<div class="card table-card">
+{{if .Links}}<table class="data">
+<thead><tr><th>State</th><th>Created</th><th>Opened</th><th></th></tr></thead>
+<tbody>
+{{range .Links}}<tr>
+<td class="nowrap"><span class="badge {{.State}}">{{.State}}</span>{{with .RevokedAt}}<div class="muted small">{{stamp .}}</div>{{end}}</td>
+<td class="nowrap">{{.CreatedBy.Name}}<div class="muted small">{{stamp .CreatedAt}}</div></td>
+<td>{{if .RedeemedAt}}{{stamp .RedeemedAt}}{{with .RedeemedIP}} <span class="muted">· {{.}}</span>{{end}}{{with .RedeemedUserAgent}}<div class="muted small ua" title="{{.}}">{{.}}</div>{{end}}{{else}}<span class="muted">—</span>{{end}}</td>
+<td class="col-actions">{{if or (eq .State "active") (eq .State "redeemed")}}<form method="post" action="{{$path}}/share/links/{{.ID}}/revoke" data-confirm="Revoke this link? Whoever holds it loses access at once.">
+<button type="submit" class="danger">Revoke</button>
+</form>{{end}}</td>
+</tr>{{end}}
+</tbody>
+</table>{{else}}<div class="empty">No guest links yet.</div>{{end}}
+</div>
+
+<div class="section-head">
+<h2>Invite by email</h2>
+</div>
+
+<form method="post" action="{{.Path}}/share/guests" class="copy-row">
+<input type="email" name="email" required placeholder="name@company.com" aria-label="Email">
+<button type="submit" class="primary">Invite</button>
+</form>
+
+<div class="danger-zone">
+<p>Revoke all access: every guest link, every guest by email, pending requests and unused codes.</p>
+<form method="post" action="{{.Path}}/share/guests/revoke-all" data-confirm="Revoke all access? Every guest link stops working, every guest by email loses access, pending requests are dropped and unused codes stop working.">
+<button type="submit" class="danger">Revoke all</button>
+</form>
+</div>
+{{end}}
+<script src="{{asset "s.js"}}" integrity="{{integrity "s.js"}}" crossorigin="anonymous" defer></script>
+{{end}}

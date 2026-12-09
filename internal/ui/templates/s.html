@@ -1,0 +1,30 @@
+{{define "content"}}{{with .Data}}
+<div class="landing card" id="landing" data-member="{{if $.Member}}yes{{else}}no{{end}}"{{if .ArtifactID}} data-artifact="{{.ArtifactID}}"{{end}}>
+<h1>Shared document</h1>
+<p id="message" class="muted">Someone shared a document with you.</p>
+<button type="button" id="open" class="primary" hidden>Open document</button>
+<form id="guest-email" class="guest-form" hidden>
+<div class="copy-row">
+<input type="email" name="email" autocomplete="email" required placeholder="you@company.com" aria-label="Email">
+<button type="submit" class="primary">Send code</button>
+</div>
+<button type="button" id="guest-have-invite" class="link">Have an invite code?</button>
+</form>
+<form id="guest-invite" class="guest-form" hidden>
+<div class="copy-row">
+<input type="text" name="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required placeholder="XXXXX-XXXXX" aria-label="Invite code">
+<button type="submit" class="primary">Open document</button>
+</div>
+<button type="button" id="guest-use-email" class="link">Use your email instead</button>
+</form>
+<form id="guest-code" class="guest-form" hidden>
+<div class="copy-row">
+<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="6-digit code" aria-label="Code">
+<button type="submit" class="primary">Verify</button>
+</div>
+<button type="button" id="guest-resend" class="link">Send a new code or use another email</button>
+</form>
+{{if not $.Member}}<p class="muted"><a href="{{.SignInURL}}">Or sign in with @{{memberDomain}}</a></p>{{end}}
+</div>
+<script src="{{asset "s.js"}}" integrity="{{integrity "s.js"}}" crossorigin="anonymous" defer></script>
+{{end}}{{end}}

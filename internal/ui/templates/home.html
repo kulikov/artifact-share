@@ -1,0 +1,23 @@
+{{define "content"}}{{with .Data}}
+<div class="page-head">
+<div>
+<div class="eyebrow">Last 14 days</div>
+<h1>My artifacts</h1>
+</div>
+</div>
+
+{{if .Notice}}<p class="flash">{{.Notice}}</p>{{end}}
+
+<div class="card table-card">
+{{if .Artifacts}}<table class="data">
+<thead><tr><th>Artifact</th><th class="col-date">Your last activity</th><th class="col-author">Current version</th></tr></thead>
+<tbody>
+{{range .Artifacts}}<tr>
+<td><a href="{{.Path}}">{{.Title}}</a>{{with .Role}} <span class="badge current">{{.}}</span>{{end}}</td>
+<td class="col-date">{{.Action}} {{stamp .ActedAt}}</td>
+<td class="col-author"><span class="ver">v{{.Version}}</span> · {{.UpdatedBy}} · {{stamp .UpdatedAt}}</td>
+</tr>{{end}}
+</tbody>
+</table>{{else}}<div class="empty">Nothing in the last 14 days. Artifacts you create, edit or open show up here; <a href="/connect">connect Claude</a> to publish one.</div>{{end}}
+</div>
+{{end}}{{end}}

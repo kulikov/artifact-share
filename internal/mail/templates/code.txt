@@ -1,0 +1,5 @@
+Your Artifact Share code: {{.Code}}
+
+Type it in the browser where you asked for it. It is valid for 10 minutes.
+
+If it wasn't you, ignore this email.

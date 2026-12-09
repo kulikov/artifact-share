@@ -1,0 +1,28 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}} · Artifact Share</title>
+<link rel="icon" type="image/svg+xml" href="{{asset "favicon.svg"}}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{asset "favicon-32.png"}}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{asset "apple-touch-icon.png"}}">
+<link rel="stylesheet" href="{{asset "app.css"}}">
+</head>
+<body{{if .Bare}} class="bare"{{end}}>
+{{if .Bare}}{{template "content" .}}{{else}}
+<header class="topbar">
+<a href="/" class="brand">Artifact Share</a>
+{{if .Member}}<nav>
+<a href="/">My artifacts</a>
+<a href="/connect">Connect Claude</a>
+<span class="muted">{{.Member.Email}}</span>
+<form method="post" action="/auth/logout"><button type="submit" class="link">Sign out</button></form>
+</nav>{{end}}
+</header>
+<main>
+{{template "content" .}}
+</main>{{end}}
+</body>
+</html>{{end}}

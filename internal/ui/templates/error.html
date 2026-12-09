@@ -1,0 +1,10 @@
+{{define "content"}}{{with .Data}}
+<div class="landing card">
+<h1>{{.Heading}}</h1>
+<p class="muted">{{.Message}}</p>
+<div class="actions">
+{{if and .SignInURL (not $.Member)}}<a class="button primary" href="{{.SignInURL}}">Sign in with @{{memberDomain}}</a>{{end}}
+<a class="button" href="/">Home</a>
+</div>
+</div>
+{{end}}{{end}}

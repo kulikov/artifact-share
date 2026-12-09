@@ -1,0 +1,5 @@
+{{.GuestEmail}} confirmed their email and asks for access to «{{.Title}}» on Artifact Share.
+
+Review on the Share page: {{.ShareURL}}
+
+Any colleague can allow or deny the request there.
